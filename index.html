@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King and pawn opposition trainer</title>
+<meta name="description" content="Seven king and pawn positions, each checked against the Lichess endgame tablebase. Pick the move, see whether it wins, draws or loses, and learn why.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>King and pawn opposition trainer</h1>
+<p class="lede">Seven positions where the opposition decides the game. Choose a move, and the trainer tells you whether it wins, draws or loses. Every answer comes from the Lichess seven-piece endgame tablebase, so it is exact, not an engine guess.</p>
+</header>
+<main>
+<section class="tool" aria-labelledby="tool-h">
+<h2 id="tool-h">Train</h2>
+<p id="count"></p>
+<p><strong id="task"></strong></p>
+<div id="diagram"></div>
+<p class="fen">FEN: <span id="fenText"></span></p>
+<div id="choices" class="choices" role="group" aria-label="Legal moves"></div>
+<div id="feedback" aria-live="polite"></div>
+<div class="row"><button type="button" id="prev">Previous</button><button type="button" id="next">Next position</button></div>
+</section>
+
+<article>
+<h2>How to use the trainer</h2>
+<ol>
+<li>Read the task line: it says who is to move and whether you are looking for a win or a draw.</li>
+<li>Look at the diagram and decide on a move before touching anything. Every legal move is offered as a button, so the right answer is always there, along with all the tempting wrong ones.</li>
+<li>Click your move. Green means it achieves the best possible result; red means it throws something away. The explanation appears only when you find a best move, so keep trying until you do.</li>
+<li>The score counts first tries only. Go through all seven, then go round again a day later and aim for seven out of seven.</li>
+</ol>
+
+<h2>What the opposition is</h2>
+<p>Two kings stand in <strong>direct opposition</strong> when they are on the same file (or rank) with exactly one square between them, like e3 and e5. Neither king can step forward, because kings may never stand next to each other. Whoever is <em>not</em> to move "has the opposition": the other king must give way, and the side with the opposition walks past.</p>
+<p>When the kings are further apart on the same line with an odd number of squares between them, such as e1 and e8 with five squares between, the same parity logic applies. This is called <strong>distant opposition</strong>, and positions 4 and 5 in the trainer are built on it.</p>
+
+<h2>Key squares: the goal behind the opposition</h2>
+<p>Opposition is a means, not the goal. The goal for the attacker is to put the king on a <strong>key square</strong>: a square from which the pawn queens no matter what the defender does. For a pawn on the second, third or fourth rank (and not on a rook file), the key squares are the three squares two ranks in front of it. For a pawn on e2 they are d4, e4 and f4. Position 3 shows this directly: with White to move, all three king moves to the fourth rank win, and nothing else does.</p>
+<table>
+<thead><tr><th>#</th><th>FEN</th><th>To move</th><th>Best result</th><th>Moves that achieve it</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>8/8/8/4k3/8/8/4PK2/8 w - - 0 1</code></td><td>White</td><td>Win</td><td>Ke3 only</td></tr>
+<tr><td>2</td><td><code>8/8/4k3/8/8/4K3/4P3/8 b - - 0 1</code></td><td>Black</td><td>Draw</td><td>Ke5 only</td></tr>
+<tr><td>3</td><td><code>8/8/4k3/8/8/4K3/4P3/8 w - - 0 1</code></td><td>White</td><td>Win</td><td>Kd4, Ke4, Kf4</td></tr>
+<tr><td>4</td><td><code>4k3/8/8/8/8/8/4P3/4K3 w - - 0 1</code></td><td>White</td><td>Win</td><td>Kd2, Kf2</td></tr>
+<tr><td>5</td><td><code>4k3/8/8/8/8/8/4P3/4K3 b - - 0 1</code></td><td>Black</td><td>Draw</td><td>Kd7, Ke7, Kf7</td></tr>
+<tr><td>6</td><td><code>4k3/8/4K3/4P3/8/8/8/8 w - - 0 1</code></td><td>White</td><td>Win</td><td>Kd6, Kf6</td></tr>
+<tr><td>7</td><td><code>7k/8/6K1/7P/8/8/8/8 w - - 0 1</code></td><td>White</td><td>Draw</td><td>every move</td></tr>
+</tbody>
+</table>
+<p>Each FEN was validated with python-chess, and the result of every legal move was taken from the Lichess tablebase, which has solved all positions with up to seven pieces.</p>
+
+<h2>Three lessons hidden in the seven positions</h2>
+<h3>Lesson 1: the spare pawn tempo</h3>
+<p>Positions 1 and 4 both punish an early pawn push. While the pawn is still on e2 it can later move one or two squares, and that single tempo can hand the opposition back to the attacker at the critical moment. Push it too soon and the tempo is gone. The rule of thumb that falls out of this is simple: king first, pawn later.</p>
+<h3>Lesson 2: the defender must come forward</h3>
+<p>Positions 2 and 5 are the same idea from Black's side. A defender who waits on the back rank is too late to meet the king in front of the pawn. In position 5, Kd7, Ke7 and Kf7 all draw, while the sideways steps Kd8 and Kf8 lose. In position 2 the only drawing move is Ke5, taking the direct opposition immediately.</p>
+<h3>Lesson 3: the rook pawn is different</h3>
+<p>Position 7 is the exception every player needs to know. With an h-pawn, a defending king that reaches the corner cannot be driven out, because the attacker runs into stalemate. All six White moves draw. If your extra pawn is on the a- or h-file, opposition alone will not win it.</p>
+
+<h2>A line worth playing through</h2>
+<p>In position 6, after 1.Kd6 the tablebase line runs 1...Kd8 2.e6 Ke8 3.e7 Kf7 4.Kd7, and the pawn queens next move. Set it up on a board and play it against a friend from both sides; it is the most common winning pattern in all of king and pawn endings.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Thinking opposition is the goal. It is the tool for reaching a key square.</li>
+<li>Counting the squares between the kings wrongly for distant opposition. Count the empty squares between them: an odd number means opposition.</li>
+<li>Forgetting who is to move. Positions 2 and 3 are the same board; the result flips with the side to move.</li>
+</ul>
+
+<p>I built ChessMoveCalc, a collection of free browser chess tools, and this trainer started as a set of test positions I use when checking FEN input. If you want to analyse your own endgames with an engine after a game, the move calculator is at <a href="https://chessmovecalc.com/">chessmovecalc.com</a>.</p>
+
+<h2>FAQ</h2>
+<h3>Why not use an engine evaluation instead of the tablebase?</h3>
+<p>An engine estimates; the tablebase knows. For three or four pieces the tablebase result is a mathematical fact.</p>
+<h3>Does the trainer need an internet connection to check answers?</h3>
+<p>No. The answers are stored in the page itself, and the trainer's own code loads no external scripts.</p>
+
+<h2>Takeaway</h2>
+<p>Take the opposition to reach a key square, keep your pawn tempo in reserve, bring the defending king forward early, and remember that the rook pawn draws once the defender reaches the corner.</p>
+</article>
+</main>
+<footer><p>Source: <a href="https://github.com/chessmovecalc-spec/opposition-trainer">github.com/chessmovecalc-spec/opposition-trainer</a> (MIT).</p></footer>
+<script src="positions.js"></script>
+<script src="trainer.js"></script>
+</body>
+</html>
